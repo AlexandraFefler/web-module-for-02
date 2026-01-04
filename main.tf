@@ -49,4 +49,25 @@ resource "docker_container" "simplenginx_c" {
     networks_advanced {
     name = var.network_name
     }
+
+    # check if works later 
+    lifecycle {
+      precondition {
+        condition = (
+          var.instance_count == 0 ||
+          length(var.port_mappings_list) == 0 ||
+          (
+            var.port_mappings_list[0].external + (var.instance_count - 1)
+            <=
+            var.port_mappings_list[0].external + 99
+          )
+        )
+
+        error_message = "instance_count is too high for the allocated 100-port block based on port_mappings_list[0].external. Keep instance_count <= 100 (or <= 99 if you want indices 0-98 only)."
+      }
+      postcondition {
+      condition     = length(self.network_data) > 0 && self.network_data[0].ip_address != ""
+      error_message = "Container did not receive an IP address on the attached Docker network."
+      }
+  }
 }
