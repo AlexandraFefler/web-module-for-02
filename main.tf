@@ -69,5 +69,9 @@ resource "docker_container" "simplenginx_c" {
       condition     = length(self.network_data) > 0 && self.network_data[0].ip_address != ""
       error_message = "Container did not receive an IP address on the attached Docker network."
       }
+      ignore_changes = [ 
+      image,
+      network_mode,
+     ]
   }
 }
